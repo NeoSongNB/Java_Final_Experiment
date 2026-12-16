@@ -5,8 +5,7 @@ import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 
 public class Translate {
-
-    // 两个翻译方向共用一个豆包客户端，从环境变量读取密钥并关闭自动重试。
+    // 中译英和英译中共用一个客户端。
     static final OpenAiChatModel client = OpenAiChatModel.builder()
             .baseUrl("https://ark.cn-beijing.volces.com/api/v3")
             .apiKey(System.getenv("ARK_API_KEY"))
@@ -16,11 +15,8 @@ public class Translate {
             .build();
 
     static String translate(String text, String language) {
-        // 系统消息指定目标语言和输出要求，用户消息提供待翻译的原文。
         SystemMessage system = SystemMessage.from("翻译成" + language + "，只输出译文。");
         UserMessage user = UserMessage.from(text);
-
-        // 将两条消息一并发送给模型，提取回复中的译文。
         return client.chat(system, user).aiMessage().text();
     }
 
@@ -30,10 +26,9 @@ public class Translate {
                 + "Ministry of Education, bearing the honorable mission of cultivating talent "
                 + "for the Special Economic Zone and pioneering reforms in China's higher education.";
 
-        // 中译英和英译中分别使用各自的原文，独立调用模型。
+        // 两次都用题目原句，避免把第一次翻译的偏差带入第二次。
         System.out.println("中译英");
         System.out.println(translate(chinese, "英语"));
-
         System.out.println("英译中");
         System.out.println(translate(english, "中文"));
     }
