@@ -7,33 +7,36 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 public class ScoreClient {
     public static void main(String[] args) throws IOException {
-        String name = args[0];
-        DatagramSocket socket = new DatagramSocket();
-        // connect 只设定收发对象。登记、发成绩、收广播都用同一个本地端口。
-        socket.connect(InetAddress.getByName("127.0.0.1"), 9001);
-        send(socket, "JOIN");
-        System.out.println(name + " 已发送 UDP 登记，输入成绩后回车");
+        // 初始化客户端
+        String name = args[0];                           // 获取启动程序时传入的客户端名称
+        DatagramSocket socket = new DatagramSocket();       // 创建UDP套接字，由系统分配本地端口
+        socket.connect(InetAddress.getByName("127.0.0.1"), 9001);  // 指定默认通信对象为本机服务端的9001端口
 
+        send(socket, "JOIN");   // 向服务端登记：发送JOIN消息，让服务端将自己的地址加入clients集合
+
+        // 创建子线程：接收广播
         new Thread(() -> {
-            Scanner keyboard = new Scanner(System.in);
             try {
-                while (keyboard.hasNextLine()) {
-                    send(socket, name + " | " + keyboard.nextLine());
+                while (true) {
+                    DatagramPacket packet = new DatagramPacket(new byte[2048], 2048);
+
+                    socket.receive(packet);
+
+                    System.out.println(new String(packet.getData(), 0, packet.getLength(), UTF_8));
                 }
             } catch (IOException e) {
                 System.out.println(e.getMessage());
             }
         }).start();
 
-        while (true) {
-            DatagramPacket packet = new DatagramPacket(new byte[2048], 2048);
-            socket.receive(packet);
-            // 缓冲区通常比成绩长，只解码本次实际收到的字节。
-            String score = new String(packet.getData(), 0, packet.getLength(), UTF_8);
-            System.out.println("收到 " + score);
+        // 主线程：输入并发送成绩
+        Scanner scanner = new Scanner(System.in);
+
+        while (scanner.hasNextLine()) {
+            send(socket, name + " | " + scanner.nextLine()); // 发送成绩到服务端，由服务端广播给所有客户端
         }
     }
-
+    // 封装发送方法：字符串 -> 字节数组 -> 数据报 -> 发送
     static void send(DatagramSocket socket, String text) throws IOException {
         byte[] data = text.getBytes(UTF_8);
         socket.send(new DatagramPacket(data, data.length));
