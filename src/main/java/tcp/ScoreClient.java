@@ -7,7 +7,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 public class ScoreClient {
     public static void main(String[] args) throws IOException {
-        String name = args[0];
+        String name = args.length == 0 ? "ClientA" : args[0];
         Socket socket = new Socket("127.0.0.1", 9000);
         PrintWriter out = new PrintWriter(socket.getOutputStream(), true, UTF_8);
         BufferedReader in = new BufferedReader(
