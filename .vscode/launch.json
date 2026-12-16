@@ -6,8 +6,11 @@
             "name": "Translate",
             "request": "launch",
             "mainClass": "translation.Translate",
-            "envFile": "${userHome}/.config/Java_Final_Experiment/translate.env",
-            "console": "internalConsole"
+            "envFile": "${workspaceFolder}/.env",
+            "console": "internalConsole",
+            "internalConsoleOptions": "openOnSessionStart",
+            "encoding": "UTF-8",
+            "vmArgs": "-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8"
         }
     ]
 }

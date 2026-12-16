@@ -32,7 +32,9 @@ Select-String -Path data/*.txt -Pattern '^A1435P5AMCPB3X;'
 
 ## 2. 中英互译
 
-用 VS Code 打开项目根目录，在 [Translate.java](src/main/java/translation/Translate.java) 的 `main` 上方点击 **Run**，结果显示在「调试控制台」。[启动配置](.vscode/launch.json) 仅为这个类读取用户主目录下的 `.config/Java_Final_Experiment/translate.env`。首次在新电脑上使用时，在该文件中写一行，等号左边是 `ARK_API_KEY`，右边是火山方舟文本模型的密钥。密钥保存在仓库外。
+用 VS Code 打开项目根目录，在与 `pom.xml` 同级的 `.env` 文件中设置 `ARK_API_KEY`，等号右边填写火山方舟文本模型密钥。该文件已被 Git 忽略，请勿截图或随作业打包。
+
+在 [Translate.java](src/main/java/translation/Translate.java) 的 `main` 上方点击 **Run**。[启动配置](.vscode/launch.json) 会为翻译程序加载 `.env` 并自动打开「调试控制台」（快捷键 `Ctrl+Shift+Y`）。看到“中译英”后，等待模型返回第一条译文。程序随后会自动执行英译中，无需重复点击。
 
 使用 IDEA 或命令行时，在对应运行环境中设置 `ARK_API_KEY`。如果收到 `AuthenticationError`，检查本次启动的 Java 进程是否加载了有效的方舟密钥，排查时不要打印密钥。
 
