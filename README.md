@@ -1,6 +1,6 @@
 # Java_Final_Experiment
 
-深圳大学 Java 程序设计实验四。7 个 Java 文件，按题目分包，每个类都有可直接运行的 main 方法。用 JDK 17 及以上版本，Maven 只引入翻译用的 Gson。以下命令都在项目根目录执行。
+深圳大学 Java 程序设计实验四。7 个 Java 文件，按题目分包，每个类都有可直接运行的 main 方法。使用 JDK 17 或更高版本，翻译程序的依赖由 Maven 管理。以下命令都在项目根目录执行。
 
 ```powershell
 mvn -q compile
@@ -32,14 +32,24 @@ Select-String -Path data/*.txt -Pattern '^A1435P5AMCPB3X;'
 
 ## 2. 中英互译
 
-在 IDEA 打开 pom.xml，运行 [Translate.java](src/main/java/translation/Translate.java)。进程需要能读到环境变量 `DASHSCOPE_API_KEY`。也可以在已配置该变量的 PowerShell 里执行下面的命令。
+用 IDEA 打开 [pom.xml](pom.xml) 并加载 Maven 项目。运行 [Translate.java](src/main/java/translation/Translate.java) 前，在运行配置的环境变量中设置火山方舟的文本模型密钥 `ARK_API_KEY`。密钥只保存在本机。
+
+| 客户端配置 | 值 |
+| --- | --- |
+| Maven 依赖 | `dev.langchain4j:langchain4j-open-ai:1.0.1` |
+| 火山方舟 OpenAI 兼容地址 | `https://ark.cn-beijing.volces.com/api/v3` |
+| 豆包 Seed 2.1 Lite 模型 ID | `doubao-seed-2-1-lite-260915` |
+| 温度与自动重试次数 | `temperature(0.1)`、`maxRetries(0)` |
+
+也可以在已设置 `ARK_API_KEY` 的 PowerShell 窗口中运行。
 
 ```powershell
-$gson = "$HOME/.m2/repository/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar"
-java -cp "target/classes;$gson" translation.Translate
+mvn -q compile org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath "-Dmdep.outputFile=target/classpath.txt"
+$classpath = (Get-Content -Raw target/classpath.txt).Trim()
+java -cp "target/classes;$classpath" translation.Translate
 ```
 
-**运行会向阿里云百炼提交两个真实请求，可能产生费用。** 程序依次将题目中的中文、英文原句交给 qwen-turbo，各请求一次。system 指定目标语言，user 放原句，返回值从 choices[0].message.content 取出。两次翻译独立，能避免第一次的翻译误差传到第二次。
+**完整运行会向火山方舟发起两次真实请求，可能产生费用。** 两次翻译复用一个 `OpenAiChatModel` 客户端。每次调用 `translate` 时，`SystemMessage` 指定目标语言，`UserMessage` 只放题目原句。`client.chat(system, user).aiMessage().text()` 直接返回译文。英译中使用题目给出的英文，避免把中译英的偏差带入第二次翻译。
 
 ## 3. 全运会成绩广播
 
