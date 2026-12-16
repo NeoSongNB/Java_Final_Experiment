@@ -5,19 +5,19 @@ import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 
 public class Translate {
-    // 火山方舟兼容 OpenAI 接口，两次翻译共用一个客户端。
+    // 中译英和英译中共用一个客户端。
     static final OpenAiChatModel client = OpenAiChatModel.builder()
-            .baseUrl("https://ark.cn-beijing.volces.com/api/v3")
-            .apiKey(System.getenv("ARK_API_KEY"))
-            .modelName("doubao-seed-2-1-lite-260915")
-            .temperature(0.1)
-            .maxRetries(0)
-            .build();
+            .baseUrl("https://ark.cn-beijing.volces.com/api/v3")    // 火山方舟的 OpenAI 兼容接口地址
+            .apiKey(System.getenv("ARK_API_KEY"))                   // 从环境变量读取鉴权密钥
+            .modelName("doubao-seed-2-1-lite-260915")               // 豆包 Seed 2.1 Lite 的模型 ID
+            .temperature(0.1)                                       // 低温度，减少译文的随机性
+            .maxRetries(0)                                          // 失败时不自动重试，避免重复计费
+            .build();                                               // 按以上配置创建客户端
 
     static String translate(String text, String language) {
-        SystemMessage system = SystemMessage.from("翻译成" + language + "，只输出译文。");
-        UserMessage user = UserMessage.from(text);
-        return client.chat(system, user).aiMessage().text();
+        SystemMessage system = SystemMessage.from("翻译成" + language + "，只输出译文。");  // 系统消息指定翻译要求
+        UserMessage user = UserMessage.from(text);              // 用户消息只传入待翻译的原句
+        return client.chat(system, user).aiMessage().text();    // 调用模型并提取回复正文
     }
 
     public static void main(String[] args) {
