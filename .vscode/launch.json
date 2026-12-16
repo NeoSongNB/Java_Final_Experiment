@@ -3,6 +3,20 @@
     "configurations": [
         {
             "type": "java",
+            "name": "Neighborhood",
+            "request": "launch",
+            "mainClass": "watches.Neighborhood",
+            "projectName": "edu.szu-Java_Final_Experiment"
+        },
+        {
+            "type": "java",
+            "name": "Review",
+            "request": "launch",
+            "mainClass": "watches.Review",
+            "projectName": "edu.szu-Java_Final_Experiment"
+        },
+        {
+            "type": "java",
             "name": "Translate",
             "request": "launch",
             "mainClass": "translation.Translate",
