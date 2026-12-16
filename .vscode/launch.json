@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Translate",
+            "request": "launch",
+            "mainClass": "translation.Translate",
+            "envFile": "${userHome}/.config/Java_Final_Experiment/translate.env",
+            "console": "internalConsole"
+        }
+    ]
+}
