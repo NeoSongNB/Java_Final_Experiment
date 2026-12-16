@@ -1,7 +1,6 @@
 package translation;
 
 import com.google.gson.*;
-import java.io.IOException;
 import java.net.URI;
 import java.net.http.*;
 import java.util.*;
@@ -25,9 +24,6 @@ public class Translate {
 
     static String translate(String text, String language) throws Exception {
         String key = System.getenv("DASHSCOPE_API_KEY");
-        if (key == null || key.isBlank()) {
-            throw new IllegalStateException("请先设置 DASHSCOPE_API_KEY");
-        }
 
         // system 指定翻译方向，user 单独传入原句。Gson 处理引号等字符的转义。
         var messages = List.of(
@@ -42,9 +38,6 @@ public class Translate {
                 .build();
         HttpResponse<String> response = HttpClient.newHttpClient()
                 .send(request, HttpResponse.BodyHandlers.ofString(UTF_8));
-        if (response.statusCode() != 200) {
-            throw new IOException("翻译请求失败，HTTP " + response.statusCode());
-        }
 
         // 接口返回多个候选时，只读第一个回答的正文。
         JsonObject result = JsonParser.parseString(response.body()).getAsJsonObject();

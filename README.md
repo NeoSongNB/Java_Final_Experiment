@@ -39,7 +39,7 @@ $gson = "$HOME/.m2/repository/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar"
 java -cp "target/classes;$gson" translation.Translate
 ```
 
-**运行会向阿里云百炼提交两个真实请求，可能产生费用。** 程序依次将题目中的中文、英文原句交给 qwen-turbo，各请求一次。第一次请求出错就停止。system 指定目标语言，user 放原句，返回值从 choices[0].message.content 取出。两次翻译独立，能避免第一次的翻译误差传到第二次。
+**运行会向阿里云百炼提交两个真实请求，可能产生费用。** 程序依次将题目中的中文、英文原句交给 qwen-turbo，各请求一次。system 指定目标语言，user 放原句，返回值从 choices[0].message.content 取出。两次翻译独立，能避免第一次的翻译误差传到第二次。
 
 ## 3. 全运会成绩广播
 
